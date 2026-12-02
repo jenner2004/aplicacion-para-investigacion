@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Dashboard</h1>
+    <p class="text-body-secondary mb-0">Welcome back, {{ g.user.full_name.split()[0] }}. Here's an overview of your students.</p>
+  </div>
+  <a href="{{ url_for('student_create') }}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i>New student
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% set cards = [
+    ('Total students', totals.total, 'bi-people-fill', 'primary'),
+    ('Careers', totals.careers, 'bi-mortarboard-fill', 'success'),
+    ('Average semester', totals.avg_semester if totals.avg_semester is not none else '—', 'bi-calendar3', 'warning'),
+  ] %}
+  {% for label, value, icon, color in cards %}
+  <div class="col-sm-6 col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <span class="stat-icon bg-{{ color }}-subtle text-{{ color }}-emphasis"><i class="bi {{ icon }}"></i></span>
+        <div>
+          <div class="stat-value">{{ value }}</div>
+          <div class="text-body-secondary small">{{ label }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-body d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <h2 class="h6 mb-0">Students</h2>
+        {% if total > students|length %}
+        <a href="{{ url_for('student_list') }}" class="small text-decoration-none">
+          Showing {{ students|length }} of {{ total }} · View all <i class="bi bi-arrow-right"></i>
+        </a>
+        {% elif students %}
+        <a href="{{ url_for('student_list') }}" class="small text-decoration-none">
+          Search and filter <i class="bi bi-arrow-right"></i>
+        </a>
+        {% endif %}
+      </div>
+      {% set empty_message = 'No students yet. Use "New student" to add the first one.' %}
+      {% include "students/_table.html" %}
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-body py-3">
+        <h2 class="h6 mb-0">Students by career</h2>
+      </div>
+      {% if by_career %}
+      <ul class="list-group list-group-flush">
+        {% for row in by_career %}
+        <li class="list-group-item py-3">
+          <div class="d-flex justify-content-between align-items-baseline mb-1">
+            <a href="{{ url_for('student_list', career=row.career) }}" class="text-body fw-medium text-decoration-none">{{ row.career }}</a>
+            <span class="small text-body-secondary">{{ row.count }} · avg. sem. {{ row.avg_semester }}</span>
+          </div>
+          <div class="progress" role="progressbar" style="height: 6px"
+               aria-label="{{ row.career }}" aria-valuenow="{{ row.count }}" aria-valuemin="0" aria-valuemax="{{ totals.total }}">
+            <div class="progress-bar" style="width: {{ (100 * row.count / totals.total)|round(1) }}%"></div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-bar-chart"></i>No careers yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

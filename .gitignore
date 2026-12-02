@@ -1,0 +1,14 @@
+# Entorno virtual (cada persona crea el suyo)
+venv/
+.venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Base de datos y archivos subidos (datos reales, no código)
+instance/
+
+# Varios
+*.log
+.DS_Store

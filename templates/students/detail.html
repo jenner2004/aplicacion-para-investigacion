@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ student.first_name }} {{ student.last_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('student_list') }}">Students</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ student.first_name }} {{ student.last_name }}</li>
+  </ol>
+</nav>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-4 d-flex flex-wrap align-items-center gap-3">
+    <span class="avatar avatar-lg">{{ student.first_name[:1] }}{{ student.last_name[:1] }}</span>
+    <div class="flex-grow-1">
+      <h1 class="h3 mb-1">{{ student.first_name }} {{ student.last_name }}</h1>
+      <div class="d-flex flex-wrap gap-2 align-items-center text-body-secondary">
+        <span class="badge rounded-pill text-bg-primary">{{ student.career }}</span>
+        <span><i class="bi bi-calendar3 me-1"></i>Semester {{ student.semester }}</span>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('student_edit', student_id=student.id) }}" class="btn btn-outline-primary">
+        <i class="bi bi-pencil me-1"></i>Edit
+      </a>
+      <form method="post" action="{{ url_for('student_delete', student_id=student.id) }}"
+            data-confirm="Delete {{ student.first_name }} {{ student.last_name }}? Their files will be deleted too. This cannot be undone.">
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-body py-3"><h2 class="h6 mb-0">Student information</h2></div>
+      <div class="card-body">
+        <dl class="row mb-0 gy-2">
+          <dt class="col-sm-5 text-body-secondary fw-normal">First name</dt><dd class="col-sm-7 mb-0">{{ student.first_name }}</dd>
+          <dt class="col-sm-5 text-body-secondary fw-normal">Last name</dt><dd class="col-sm-7 mb-0">{{ student.last_name }}</dd>
+          <dt class="col-sm-5 text-body-secondary fw-normal">ID number (cédula)</dt><dd class="col-sm-7 mb-0 font-monospace">{{ student.cedula }}</dd>
+          <dt class="col-sm-5 text-body-secondary fw-normal">Email</dt>
+          <dd class="col-sm-7 mb-0 text-break"><a href="mailto:{{ student.email }}">{{ student.email }}</a></dd>
+          <dt class="col-sm-5 text-body-secondary fw-normal">Career</dt>
+          <dd class="col-sm-7 mb-0"><a href="{{ url_for('student_list', career=student.career) }}">{{ student.career }}</a></dd>
+          <dt class="col-sm-5 text-body-secondary fw-normal">Semester</dt><dd class="col-sm-7 mb-0">{{ student.semester }}</dd>
+        </dl>
+      </div>
+      <div class="card-footer bg-body small text-body-secondary">
+        <div><i class="bi bi-clock-history me-1"></i>Created {{ student.created_at }}</div>
+        <div><i class="bi bi-pencil-square me-1"></i>Last updated {{ student.updated_at }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100" id="files">
+      <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0">Files</h2>
+        <span class="badge rounded-pill text-bg-secondary">{{ files|length }}</span>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('file_upload', student_id=student.id) }}"
+              enctype="multipart/form-data" class="mb-3">
+          <div class="input-group">
+            <input type="file" name="file" id="file" class="form-control" accept="{{ accept }}" required
+                   aria-describedby="file-help" data-max-size="{{ max_file_size }}">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Upload</button>
+          </div>
+          <div class="form-text" id="file-help">Photos (JPG, PNG, GIF, WEBP) or PDF, up to {{ max_file_size // 1048576 }} MB.</div>
+        </form>
+
+        {% if files %}
+        <ul class="list-group list-group-flush border-top">
+          {% for f in files %}
+          {% set view_url = url_for('file_view', student_id=student.id, file_id=f.id) %}
+          <li class="list-group-item px-0 py-3 d-flex flex-wrap align-items-center gap-3">
+            <a href="{{ view_url }}" target="_blank" rel="noopener" class="file-thumb" aria-hidden="true" tabindex="-1">
+              {% if f.mime_type.startswith('image/') %}
+              <img src="{{ view_url }}" alt="" loading="lazy">
+              {% else %}
+              <i class="bi bi-file-earmark-pdf-fill"></i>
+              {% endif %}
+            </a>
+            <div class="flex-grow-1 lh-sm" style="min-width: 0">
+              <a href="{{ view_url }}" target="_blank" rel="noopener" class="file-name fw-medium text-body text-decoration-none">{{ f.original_name }}</a>
+              <div class="small text-body-secondary mt-1">
+                <span class="badge bg-body-secondary text-body border me-1">{{ 'PDF' if f.mime_type == 'application/pdf' else 'Photo' }}</span>
+                {{ f.size|filesizeformat }} · {{ f.uploaded_at }}
+              </div>
+            </div>
+            <div class="d-flex gap-1">
+              <a href="{{ view_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="View">
+                <i class="bi bi-eye"></i><span class="visually-hidden">View</span>
+              </a>
+              <a href="{{ url_for('file_download', student_id=student.id, file_id=f.id) }}" class="btn btn-sm btn-outline-secondary" title="Download">
+                <i class="bi bi-download"></i><span class="visually-hidden">Download</span>
+              </a>
+              <form method="post" action="{{ url_for('file_delete', student_id=student.id, file_id=f.id) }}"
+                    data-confirm="Delete the file “{{ f.original_name }}”? This cannot be undone.">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                  <i class="bi bi-trash"></i><span class="visually-hidden">Delete</span>
+                </button>
+              </form>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state border rounded-3">
+          <i class="bi bi-folder2-open"></i>
+          No files uploaded yet.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Students</h1>
+    <p class="text-body-secondary mb-0">{{ total }} {{ 'student' if total == 1 else 'students' }}{{ ' match your filters' if filters.q or filters.career or filters.semester }}</p>
+  </div>
+  <a href="{{ url_for('student_create') }}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i>New student
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-center" method="get" action="{{ url_for('student_list') }}" role="search">
+      <div class="col-lg">
+        <div class="input-group">
+          <span class="input-group-text bg-body"><i class="bi bi-search"></i></span>
+          <input type="search" name="q" id="search" value="{{ filters.q }}" class="form-control border-start-0"
+                 aria-label="Search students" placeholder="Search by name, cédula or email" autocomplete="off">
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <select name="career" class="form-select" aria-label="Career">
+          <option value="">All careers</option>
+          {% for c in careers %}
+          <option value="{{ c }}" {{ 'selected' if c == filters.career }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <select name="semester" class="form-select" aria-label="Semester">
+          <option value="">All semesters</option>
+          {% for n in SEMESTERS %}
+          <option value="{{ n }}" {{ 'selected' if n == filters.semester }}>Semester {{ n }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-auto d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Filter</button>
+        {% if filters.q or filters.career or filters.semester %}
+        <a href="{{ url_for('student_list') }}" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if filters.q %}
+<p class="text-body-secondary small mb-2">
+  {{ total }} {{ 'student' if total == 1 else 'students' }} found for “<strong class="text-body">{{ filters.q }}</strong>”
+  {% if filters.career or filters.semester %}with the selected filters{% endif %}
+  · <a href="{{ url_for('student_list', career=filters.career, semester=filters.semester) }}">Clear search</a>
+</p>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+  {% set empty_message = 'No students match your search. Try fewer words, or check the spelling.' %}
+  {% include "students/_table.html" %}
+
+  {% if pages > 1 %}
+  <div class="card-footer bg-body d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+    <span class="small text-body-secondary">Page {{ page }} of {{ pages }}</span>
+    <nav aria-label="Student pages">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {{ 'disabled' if page <= 1 }}">
+          <a class="page-link" href="{{ url_for('student_list', page=page-1, **filters) }}" aria-label="Previous">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+        {% for n in range([1, page - 2]|max, [pages, page + 2]|min + 1) %}
+        <li class="page-item {{ 'active' if n == page }}" {{ 'aria-current="page"'|safe if n == page }}>
+          <a class="page-link" href="{{ url_for('student_list', page=n, **filters) }}">{{ n }}</a>
+        </li>
+        {% endfor %}
+        <li class="page-item {{ 'disabled' if page >= pages }}">
+          <a class="page-link" href="{{ url_for('student_list', page=page+1, **filters) }}" aria-label="Next">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

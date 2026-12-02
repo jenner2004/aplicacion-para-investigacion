@@ -1,0 +1,62 @@
+{# Student table shared by the dashboard and the students page. Expects `students`.
+   Place it directly inside a .card. #}
+{% if students %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th class="d-none d-md-table-cell">Cédula</th>
+        <th class="d-none d-md-table-cell">Career</th>
+        <th class="d-none d-md-table-cell text-center">Semester</th>
+        <th class="text-end"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      {% set detail_url = url_for('student_detail', student_id=s.id) %}
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-3">
+            <span class="avatar d-none d-sm-inline-flex">{{ s.first_name[:1] }}{{ s.last_name[:1] }}</span>
+            <div class="lh-sm">
+              <a href="{{ detail_url }}" class="fw-semibold text-body text-decoration-none">{{ s.last_name }}, {{ s.first_name }}</a>
+              <div class="small text-body-secondary">{{ s.email }}</div>
+              {# On phones the columns below are hidden, so show them here. #}
+              <div class="small text-body-secondary d-md-none mt-1">
+                <span class="font-monospace">{{ s.cedula }}</span> · {{ s.career }} · Sem. {{ s.semester }}
+              </div>
+            </div>
+          </div>
+        </td>
+        <td class="d-none d-md-table-cell"><span class="font-monospace">{{ s.cedula }}</span></td>
+        <td class="d-none d-md-table-cell"><span class="badge rounded-pill bg-body-secondary text-body border fw-medium">{{ s.career }}</span></td>
+        <td class="d-none d-md-table-cell text-center">{{ s.semester }}</td>
+        <td class="text-end">
+          <div class="d-inline-flex gap-1">
+            {# On phones the student's name already opens their page. #}
+            <a href="{{ detail_url }}" class="btn btn-sm btn-outline-secondary d-none d-md-inline-block" title="View">
+              <i class="bi bi-eye"></i><span class="visually-hidden">View</span>
+            </a>
+            <a href="{{ url_for('student_edit', student_id=s.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+              <i class="bi bi-pencil"></i><span class="visually-hidden">Edit</span>
+            </a>
+            <form method="post" action="{{ url_for('student_delete', student_id=s.id) }}"
+                  data-confirm="Delete {{ s.first_name }} {{ s.last_name }}? Their files will be deleted too. This cannot be undone.">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                <i class="bi bi-trash"></i><span class="visually-hidden">Delete</span>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-people"></i>
+  {{ empty_message|default('No students match your search.') }}
+</div>
+{% endif %}
