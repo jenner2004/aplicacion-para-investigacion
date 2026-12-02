@@ -11,9 +11,27 @@ búsqueda, filtros y archivos (fotos o PDF) por estudiante.
   **"Add Python to PATH"** durante la instalación.
 - **Internet en el navegador** (el diseño Bootstrap se carga desde internet).
 
+## Descargar el proyecto
+
+Elige una opción:
+
+- **Con git:**
+
+  ```bash
+  git clone https://github.com/jenner2004/aplicacion-para-investigacion.git
+  ```
+
+  Se crea la carpeta `aplicacion-para-investigacion`.
+- **Sin git:** en https://github.com/jenner2004/aplicacion-para-investigacion pulsa
+  **Code → Download ZIP** y descomprímelo. La carpeta se llama `aplicacion-para-investigacion-main`.
+
 ## Instalación (una sola vez)
 
-Abre una terminal **dentro de la carpeta `student_manager`** (la que contiene `app.py`).
+Abre una terminal **dentro de la carpeta del proyecto** (la que contiene `app.py`). Por ejemplo:
+
+```bash
+cd aplicacion-para-investigacion
+```
 
 **1. Crear el entorno virtual**
 

@@ -13,9 +13,20 @@ A Flask + SQLite web app to manage university students.
 - Python 3.9 or newer (`python3 --version`, or `python --version` on Windows)
 - Internet access in the browser (Bootstrap and its icons load from a CDN)
 
+## Get the code
+
+```bash
+git clone https://github.com/jenner2004/aplicacion-para-investigacion.git
+cd aplicacion-para-investigacion
+```
+
+Or use **Code → Download ZIP** on GitHub and unzip it (the folder is named `aplicacion-para-investigacion-main`).
+
+Instrucciones en español: [INSTRUCCIONES.md](INSTRUCCIONES.md).
+
 ## Install
 
-Run these from the `student_manager` folder.
+Run these from the project folder (the one that contains `app.py`).
 
 **1. Create a virtual environment** (keeps this project's packages separate):
 
